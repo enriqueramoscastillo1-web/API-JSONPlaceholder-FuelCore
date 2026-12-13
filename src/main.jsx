@@ -304,7 +304,7 @@ function App() {
           </Routes>
         )}
       </main>
-      <footer>FuelCore © 2026 · Enrique Ramos · Proyecto académico</footer>
+      <footer>FuelCore © 2026 · Enrique Ramos · KikeCorp</footer>
     </>
   );
 }
