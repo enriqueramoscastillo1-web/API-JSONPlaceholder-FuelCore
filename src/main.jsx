@@ -156,7 +156,7 @@ function App() {
             email: correos[index],
             company: {
               ...usuario.company,
-              name: "FuelCore - Estación La Garita",
+              name: "FuelCore - Estación KikeCorp",
             },
           }));
 
