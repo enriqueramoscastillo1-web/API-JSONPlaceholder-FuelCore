@@ -1,69 +1,71 @@
-# FuelCore · Estación La Garita
+# FuelCore · Estación KikeCorp
 
-Aplicación académica React para consultar usuarios, administrar publicaciones de JSONPlaceholder y registrar ventas ficticias. No controla dispensadores. Los precios son de ejemplo.
+Aplicación web para consultar la bitácora de una estación de servicio y registrar ventas en ocho bombas simuladas. Desde Inicio, el operador puede comparar los ingresos y galones vendidos durante el día por tipo de combustible.
 
-## Ejecutar con PowerShell en la carpeta del proyecto
+**Enrique Ramos** · Kodigo · Proyecto individual de React y JSONPlaceholder
 
-Usá Node 22.12 o superior y pnpm. Ejecutá cada línea por separado.
+[Abrir FuelCore](https://api-json-placeholder-fuel-core.vercel.app/) · [Instalación](docs/INSTALACION.md) · [Pruebas](docs/PRUEBAS.md) · [Defensa](docs/DEFENSA.md)
 
-~~~powershell
+![Inicio con resumen por combustible](docs/capturas/inicio.png)
+
+*Capturas de una ejecución local con datos simulados. El historial de producción depende de la sesión.*
+
+## Recorrido por la aplicación
+
+| Vista | Ruta | Funciones |
+| --- | --- | --- |
+| Inicio | `/` | Consultar indicadores diarios y acceder a usuarios, publicaciones y ventas. |
+| Usuarios | `/usuarios` | Ver nombre, correo y empresa de cada colaborador. |
+| Detalle | `/usuarios/:id` | Consultar publicaciones del colaborador o un aviso si no tiene entradas. |
+| Publicaciones | `/publicaciones` | Buscar por título, crear, editar y eliminar entradas de la bitácora. |
+| Ventas | `/ventas` | Seleccionar bomba, combustible, colaborador, turno y pago. Registrar, editar y eliminar ventas propias. |
+
+## Una venta de principio a fin
+
+1. Elegí la bomba 2 y gasolina superior a $3.85 por galón.
+2. Escribí 10 galones. El importe calculado es **$38.50**. Si ingresás $20 en dólares, el volumen cambia a **5.1948 galones**.
+3. Completá los datos del turno y guardá. Revisá el historial y el resumen de Inicio.
+
+![Selección de bomba y formulario de venta](docs/capturas/ventas.png)
+
+**Cómo leer el tablero.** Con el historial vacío, FuelCore presenta 12 ejemplos de solo lectura. Al guardar la primera venta propia, el resumen usa exclusivamente el historial personal. El día se calcula con la hora de El Salvador. Si solo hay ventas de días anteriores, el total de hoy es cero.
+
+## Bitácora y consumo de JSONPlaceholder
+
+Axios consulta [usuarios](https://jsonplaceholder.typicode.com/users) y [publicaciones](https://jsonplaceholder.typicode.com/posts) en paralelo. FuelCore conserva los identificadores para relacionar autores y entradas. Asigna nombres en español y presenta una publicación inicial por usuario con textos preparados para la estación.
+
+![Bitácora con búsqueda y controles de edición](docs/capturas/bitacora.png)
+
+| Operación | Implementación |
+| --- | --- |
+| Consultar | GET /users y GET /posts cargan los datos iniciales. |
+| Crear | POST /posts simula el alta. La aplicación asigna un identificador local único. |
+| Editar o eliminar una entrada original | PUT /posts/:id o DELETE /posts/:id y actualización del estado. |
+| Modificar una entrada nueva | React actualiza el estado local porque el identificador nuevo solo existe en la aplicación. |
+
+JSONPlaceholder simula las escrituras. Al recargar, la bitácora vuelve a sus entradas iniciales. Las ventas se conservan por separado en Supabase o en el navegador.
+
+## Ejecución rápida en PowerShell
+
+Con Git, Node.js y pnpm instalados, ejecutá estos comandos para obtener una copia nueva.
+
+```powershell
+git clone https://github.com/enriqueramoscastillo1-web/API-JSONPlaceholder-FuelCore.git
+Set-Location API-JSONPlaceholder-FuelCore
 pnpm.cmd install
-pnpm.cmd run build
 pnpm.cmd dev
-~~~
+```
 
-La primera instala las dependencias, la segunda crea dist para producción y la tercera abre el servidor local. Abrí la dirección Local que muestre Vite. Ctrl+C detiene el servidor.
+Abrí la URL indicada por Vite. Las ventas funcionan en modo local sin configurar Supabase. Usuarios y publicaciones requieren internet.
 
-## Cómo explicar el código
+## Guía del código
 
-1. src/main.jsx monta React. BrowserRouter y Routes eligen la vista según la URL. useEffect carga los datos al iniciar y useState guarda lo que se muestra. App comparte esos datos mediante props. Inicio suma las ventas del día del navegador con reduce.
-2. src/api.js configura Axios y la conexión de ventas. Promise.all en main consulta usuarios y publicaciones al mismo tiempo. Si falla una petición inicial se ofrece reintentar.
-3. src/Publicaciones.jsx muestra tarjetas con map. useParams obtiene el ID de /usuarios/1 y filter conserva las publicaciones de ese usuario. El mismo componente sirve para ambos listados. React Hook Form valida el usuario y trim rechaza texto que solo tiene espacios.
-4. En cambiar, POST crea, PUT actualiza y DELETE elimina. El estado se actualiza tras la respuesta. JSONPlaceholder simula las escrituras. Las publicaciones nuevas reciben un identificador local único y se editan o eliminan en memoria. Al recargar vuelven los datos originales. Los textos de la API son genéricos.
-5. src/Ventas.jsx guarda la selección de bomba, combustible y galones en un objeto de estado. Cada cambio recalcula precio por galones y redondea el total a centavos. El formulario envía el registro a cambiarVenta.
-6. src/style.css complementa las clases de Bootstrap. vercel.json devuelve index.html al abrir una ruta interna directamente.
+| Archivo | Responsabilidad |
+| --- | --- |
+| [main.jsx](src/main.jsx) | React Router, carga con useEffect, estado compartido con useState y resumen diario. |
+| [Publicaciones.jsx](src/Publicaciones.jsx) | Usuarios, detalle, búsqueda y formulario reutilizable con React Hook Form. |
+| [Ventas.jsx](src/Ventas.jsx) | Bombas, precios, conversión, ejemplos e historial. |
+| [api.js](src/api.js) | Axios, sesión de Supabase y persistencia de ventas. |
+| [style.css](src/style.css) | Estilos propios sobre Bootstrap. Los iconos provienen de Lucide React. |
 
-## Supabase
-
-En un proyecto de demostración nuevo, abrí SQL Editor y ejecutá ventas.sql una sola vez. En Authentication habilitá el inicio de sesión anónimo (Anonymous Sign-Ins). Copiá Project URL y la clave pública publishable desde Connect. Nunca uses una clave secret o service_role.
-
-En PowerShell, desde la raíz, ejecutá lo siguiente y pegá los dos valores cuando se soliciten.
-
-~~~powershell
-$url = Read-Host "Project URL"
-$key = Read-Host "Publishable key"
-@("VITE_SUPABASE_URL=$url","VITE_SUPABASE_KEY=$key") | Set-Content -Encoding ascii .env.local
-pnpm.cmd dev
-~~~
-
-Ventas debe mostrar Supabase. Registrá una venta y verificá la fila en Table Editor. RLS restringe cada historial a su sesión anónima. Otro navegador o borrar la sesión da un historial distinto. Sin ambas variables se usa almacenamiento local, sin migración automática. Usá solo datos de prueba.
-
-## Publicación
-
-Creá un repositorio público vacío en GitHub sin README. En la raíz de la copia nueva, con el servidor detenido y Git configurado, ejecutá lo siguiente.
-
-~~~powershell
-git init
-git add .
-git status --short
-~~~
-
-Comprobá que no aparezcan .env.local, node_modules ni dist. .env.example solo contiene nombres vacíos.
-
-~~~powershell
-git commit -m "FuelCore - Usuarios, publicaciones y ventas"
-git branch -M main
-$repo = Read-Host "Pegá la URL HTTPS de tu repositorio vacío"
-git remote add origin $repo
-git push -u origin main
-~~~
-
-En Vercel importá el repositorio con el perfil Vite. Agregá las mismas dos variables de Supabase antes de desplegar. Si las agregás después, volvé a desplegar.
-
-## Prueba de entrega
-
-- Abrí la URL pública en incógnito. Revisá Inicio, Usuarios, empresa, correo y Ver publicaciones. Recargá el detalle.
-- Buscá un título inexistente. Verificá el mensaje vacío. Probá guardar solo espacios.
-- Creá una publicación. Editá y eliminá una original para mostrar PUT y DELETE en Red de las herramientas del navegador.
-- En Ventas seleccioná bomba 2, Superior, colaborador y 10 galones. Debe dar $38.50. Guardá y recargá.
-- Revisá la consola, acceso al repositorio y enlaces públicos. En Moodle agregá ambos enlaces, guardá y enviá la tarea.
+[Diseño de interfaz](DESIGN.md) · [Reglas de desarrollo](AGENTS.md) · [Repositorio](https://github.com/enriqueramoscastillo1-web/API-JSONPlaceholder-FuelCore)
