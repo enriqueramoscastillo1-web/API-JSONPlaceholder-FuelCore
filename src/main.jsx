@@ -6,28 +6,51 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "./style.css";
 import { api, leerVentas } from "./api";
 import { Usuarios, Publicaciones } from "./Publicaciones";
-import Ventas from "./Ventas";
+import Ventas, { ejemplos } from "./Ventas";
 
 function Inicio({ ventas, usuarios, posts }) {
-  const hoy = new Date().toDateString();
-  const lista = ventas?.filter(
-    (x) => new Date(x.created_at).toDateString() === hoy,
-  );
-  const suma = (k) => lista?.reduce((s, x) => s + Number(x[k]), 0).toFixed(2);
+  const fecha = new Intl.DateTimeFormat("es-SV", {
+    timeZone: "America/El_Salvador",
+  });
+  const hoy = fecha.format(new Date());
+  // Solo un historial cargado y vacío activa la demostración.
+  const demo = ventas?.length === 0;
+  const lista = demo
+    ? ejemplos
+    : ventas?.filter((x) => fecha.format(new Date(x.created_at)) === hoy);
+  // Acumular centavos y diezmilésimas de galón sin redondear cada venta a dos decimales.
+  function suma(k, filas = lista) {
+    if (!filas) return undefined;
+    const escala = k === "galones" ? 10000 : 100;
+    const unidades = filas.reduce(
+      (s, x) => s + Math.round(Number(x[k]) * escala),
+      0,
+    );
+    return (unidades / escala).toFixed(
+      escala === 10000 && unidades % 100 !== 0 ? 4 : 2,
+    );
+  }
   const indicadores = {
-    "Ventas de hoy": lista ? "$" + suma("total") : "—",
-    "Galones de hoy": suma("galones") ?? "—",
+    [demo ? "Ventas de ejemplo" : "Ventas de hoy"]: lista
+      ? "$" + suma("total")
+      : "—",
+    [demo ? "Galones de ejemplo" : "Galones de hoy"]: suma("galones") ?? "—",
     Usuarios: usuarios.length,
     Publicaciones: posts.length,
   };
   return (
     <>
       <section>
-        <small>Estción KikeCorp</small>
-        <h1>Bienvenido!</h1>
+        <h1>Estación KikeCorp</h1>
         <p>Revisá la bitácora y las ventas del día.</p>
         <Link to="/ventas">Registrar venta →</Link>
       </section>
+      {demo && (
+        <p className="alert alert-info mt-3">
+          Demostración · 12 ventas ficticias en 8 bombas. Al registrar tu
+          primera venta, el resumen mostrará únicamente tus datos.
+        </p>
+      )}
       <div className="grid">
         {Object.entries(indicadores).map(([k, v]) => (
           <article key={k}>
@@ -36,6 +59,41 @@ function Inicio({ ventas, usuarios, posts }) {
           </article>
         ))}
       </div>
+      {lista && (
+        <>
+          <h2 className="mt-3">
+            {demo
+              ? "Ventas de ejemplo por combustible"
+              : "Ventas de hoy por combustible"}
+          </h2>
+          <div className="row g-3 mb-4">
+            {["Superior", "Regular", "Diésel"].map((tipo, i) => {
+              const filas = lista.filter((v) => v.combustible === tipo);
+              const color = ["#047857", "#1d4ed8", "#92400e"][i];
+              return (
+                <div key={tipo} className="col-md-4">
+                  <article
+                    className="m-0 h-100"
+                    style={{ borderTop: "4px solid " + color }}
+                  >
+                    <div className="d-flex justify-content-between align-items-center">
+                      <span className="fw-semibold">
+                        {tipo === "Diésel" ? tipo : "Gasolina " + tipo}
+                      </span>
+                      <Fuel size={20} color={color} aria-hidden="true" />
+                    </div>
+                    <strong style={{ color }}>${suma("total", filas)}</strong>
+                    <span>
+                      {suma("galones", filas)} gal · {filas.length}{" "}
+                      {filas.length === 1 ? "venta" : "ventas"}
+                    </span>
+                  </article>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
       <div className="d-flex gap-3">
         <Link to="/usuarios">Ver usuarios</Link>
         <Link to="/publicaciones">Ver publicaciones</Link>
@@ -72,7 +130,7 @@ function App() {
           "Sofía Ramírez",
           "Daniel Flores",
           "Gabriela Pérez",
-          "Óscar Castillo"
+          "Óscar Castillo",
         ];
 
         // Correos ficticios para demostración académica
@@ -86,62 +144,64 @@ function App() {
           "sofia.ramirez@fuelcore.example",
           "daniel.flores@fuelcore.example",
           "gabriela.perez@fuelcore.example",
-          "oscar.castillo@fuelcore.example"
+          "oscar.castillo@fuelcore.example",
         ];
 
         // Personalizar los usuarios obtenidos desde JSONPlaceholder
-        const usuariosPersonalizados = u.data.slice(0, 10).map((usuario, index) => ({
-          ...usuario,
-          name: nombres[index],
-          email: correos[index],
-          company: {
-            ...usuario.company,
-            name: "FuelCore - Estación La Garita"
-          }
-        }));
+        const usuariosPersonalizados = u.data
+          .slice(0, 10)
+          .map((usuario, index) => ({
+            ...usuario,
+            name: nombres[index],
+            email: correos[index],
+            company: {
+              ...usuario.company,
+              name: "FuelCore - Estación La Garita",
+            },
+          }));
 
         // Publicaciones relacionadas con la estación de servicio
         const incidencias = [
           {
             title: "Apertura de turno",
-            body: "Se realizó la apertura del turno matutino, verificando la asistencia del personal y las condiciones generales de la estación."
+            body: "Se realizó la apertura del turno matutino, verificando la asistencia del personal y las condiciones generales de la estación.",
           },
           {
             title: "Cierre de caja",
-            body: "Se realizó el arqueo de caja y la conciliación de ventas en efectivo, tarjetas y transferencias bancarias."
+            body: "Se realizó el arqueo de caja y la conciliación de ventas en efectivo, tarjetas y transferencias bancarias.",
           },
           {
             title: "Inventario de tienda",
-            body: "Se realizó el conteo físico de productos y se reportaron las diferencias encontradas para su revisión."
+            body: "Se realizó el conteo físico de productos y se reportaron las diferencias encontradas para su revisión.",
           },
           {
             title: "Recepción de combustible",
-            body: "Se registró la recepción de gasolina superior, regular y diésel, junto con la documentación correspondiente."
+            body: "Se registró la recepción de gasolina superior, regular y diésel, junto con la documentación correspondiente.",
           },
           {
             title: "Facturación electrónica",
-            body: "Se verificó el funcionamiento del sistema de facturación electrónica y la emisión de documentos tributarios."
+            body: "Se verificó el funcionamiento del sistema de facturación electrónica y la emisión de documentos tributarios.",
           },
           {
             title: "Mantenimiento de dispensadores",
-            body: "Se registró una solicitud de mantenimiento preventivo para los dispensadores de combustible."
+            body: "Se registró una solicitud de mantenimiento preventivo para los dispensadores de combustible.",
           },
           {
             title: "Recepción de proveedores",
-            body: "Se recibió mercadería de proveedores y se verificaron las cantidades contra las facturas de compra."
+            body: "Se recibió mercadería de proveedores y se verificaron las cantidades contra las facturas de compra.",
           },
           {
             title: "Limpieza de pista",
-            body: "Se completaron las actividades de limpieza y orden de las áreas de atención al cliente."
+            body: "Se completaron las actividades de limpieza y orden de las áreas de atención al cliente.",
           },
           {
             title: "Control de ventas diarias",
-            body: "Se revisaron las ventas de combustible correspondientes al turno y los comprobantes de pago."
+            body: "Se revisaron las ventas de combustible correspondientes al turno y los comprobantes de pago.",
           },
           {
             title: "Entrega de turno",
-            body: "Se realizó la entrega del turno al personal entrante, comunicando las novedades y actividades pendientes."
-          }
+            body: "Se realizó la entrega del turno al personal entrante, comunicando las novedades y actividades pendientes.",
+          },
         ];
 
         // Seleccionar una publicación original por cada usuario
@@ -149,7 +209,7 @@ function App() {
         const publicacionesPersonalizadas = usuariosPersonalizados
           .map((usuario, index) => {
             const publicacion = p.data.find(
-              (post) => post.userId === usuario.id
+              (post) => post.userId === usuario.id,
             );
 
             if (!publicacion) return null;
@@ -157,7 +217,7 @@ function App() {
             return {
               ...publicacion,
               title: incidencias[index].title,
-              body: incidencias[index].body
+              body: incidencias[index].body,
             };
           })
           .filter(Boolean);
