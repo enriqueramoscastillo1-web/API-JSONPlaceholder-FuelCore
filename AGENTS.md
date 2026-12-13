@@ -18,6 +18,6 @@ Estas instrucciones aplican al repositorio completo. Mantené un proyecto indivi
 
 ## Antes de publicar
 
-1. Ejecutá `pnpm.cmd run build` y las [pruebas manuales](docs/PRUEBAS.md) relacionadas con el cambio.
+1. Ejecutá `pnpm.cmd run build` y las pruebas manuales del README relacionadas con el cambio.
 2. Revisá `git status --short` y `git diff --cached`. Excluí credenciales, archivos privados de entorno, node_modules, dist y respaldos ZIP.
 3. Actualizá la documentación si cambian las rutas, variables, cálculos o ejemplos. Indicá qué pruebas quedaron pendientes.

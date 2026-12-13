@@ -20,4 +20,4 @@ El operador necesita identificar la bomba, confirmar el combustible y comprobar 
 - Informar cuando una búsqueda no devuelve resultados o falla una consulta.
 - Usar la cuadrícula de Bootstrap para reorganizar las columnas en pantallas pequeñas.
 
-Compará [Inicio](docs/capturas/inicio.png) y [Ventas](docs/capturas/ventas.png) con la interfaz actual. Probá el teclado y verificá que a 360 px de ancho los controles sigan legibles sin desplazamiento horizontal.
+Revisá Inicio y Ventas. Probá el teclado y verificá que a 360 px de ancho los controles sigan legibles sin desplazamiento horizontal.
