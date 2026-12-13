@@ -23,8 +23,8 @@ function Inicio({ ventas, usuarios, posts }) {
   return (
     <>
       <section>
-        <small>ESTACIÓN LA GARITA</small>
-        <h1>Bienvenido, Enrique</h1>
+        <small>Estción KikeCorp</small>
+        <h1>Bienvenido!</h1>
         <p>Revisá la bitácora y las ventas del día.</p>
         <Link to="/ventas">Registrar venta →</Link>
       </section>
