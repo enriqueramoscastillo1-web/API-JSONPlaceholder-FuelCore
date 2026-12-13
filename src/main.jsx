@@ -61,8 +61,110 @@ function App() {
   useEffect(() => {
     Promise.all([api.get("/users"), api.get("/posts")])
       .then(([u, p]) => {
-        setUsuarios(u.data);
-        setPosts(p.data);
+        // Nombres personalizados para la estación de servicio
+        const nombres = [
+          "Enrique Ramos",
+          "Carlos Hernández",
+          "María López",
+          "José Martínez",
+          "Ana Rodríguez",
+          "Luis González",
+          "Sofía Ramírez",
+          "Daniel Flores",
+          "Gabriela Pérez",
+          "Óscar Castillo"
+        ];
+
+        // Correos ficticios para demostración académica
+        const correos = [
+          "enrique.ramos@fuelcore.example",
+          "carlos.hernandez@fuelcore.example",
+          "maria.lopez@fuelcore.example",
+          "jose.martinez@fuelcore.example",
+          "ana.rodriguez@fuelcore.example",
+          "luis.gonzalez@fuelcore.example",
+          "sofia.ramirez@fuelcore.example",
+          "daniel.flores@fuelcore.example",
+          "gabriela.perez@fuelcore.example",
+          "oscar.castillo@fuelcore.example"
+        ];
+
+        // Personalizar los usuarios obtenidos desde JSONPlaceholder
+        const usuariosPersonalizados = u.data.slice(0, 10).map((usuario, index) => ({
+          ...usuario,
+          name: nombres[index],
+          email: correos[index],
+          company: {
+            ...usuario.company,
+            name: "FuelCore - Estación La Garita"
+          }
+        }));
+
+        // Publicaciones relacionadas con la estación de servicio
+        const incidencias = [
+          {
+            title: "Apertura de turno",
+            body: "Se realizó la apertura del turno matutino, verificando la asistencia del personal y las condiciones generales de la estación."
+          },
+          {
+            title: "Cierre de caja",
+            body: "Se realizó el arqueo de caja y la conciliación de ventas en efectivo, tarjetas y transferencias bancarias."
+          },
+          {
+            title: "Inventario de tienda",
+            body: "Se realizó el conteo físico de productos y se reportaron las diferencias encontradas para su revisión."
+          },
+          {
+            title: "Recepción de combustible",
+            body: "Se registró la recepción de gasolina superior, regular y diésel, junto con la documentación correspondiente."
+          },
+          {
+            title: "Facturación electrónica",
+            body: "Se verificó el funcionamiento del sistema de facturación electrónica y la emisión de documentos tributarios."
+          },
+          {
+            title: "Mantenimiento de dispensadores",
+            body: "Se registró una solicitud de mantenimiento preventivo para los dispensadores de combustible."
+          },
+          {
+            title: "Recepción de proveedores",
+            body: "Se recibió mercadería de proveedores y se verificaron las cantidades contra las facturas de compra."
+          },
+          {
+            title: "Limpieza de pista",
+            body: "Se completaron las actividades de limpieza y orden de las áreas de atención al cliente."
+          },
+          {
+            title: "Control de ventas diarias",
+            body: "Se revisaron las ventas de combustible correspondientes al turno y los comprobantes de pago."
+          },
+          {
+            title: "Entrega de turno",
+            body: "Se realizó la entrega del turno al personal entrante, comunicando las novedades y actividades pendientes."
+          }
+        ];
+
+        // Seleccionar una publicación original por cada usuario
+        // y adaptar su contenido al contexto de FuelCore
+        const publicacionesPersonalizadas = usuariosPersonalizados
+          .map((usuario, index) => {
+            const publicacion = p.data.find(
+              (post) => post.userId === usuario.id
+            );
+
+            if (!publicacion) return null;
+
+            return {
+              ...publicacion,
+              title: incidencias[index].title,
+              body: incidencias[index].body
+            };
+          })
+          .filter(Boolean);
+
+        // Actualizar los estados de React
+        setUsuarios(usuariosPersonalizados);
+        setPosts(publicacionesPersonalizadas);
         setEstado("");
       })
       .catch(() => setEstado("No se pudo consultar JSONPlaceholder."));
